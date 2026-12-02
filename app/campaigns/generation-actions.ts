@@ -1,5 +1,6 @@
 "use server";
 import { z } from "zod";
+import { wakeWorker } from "@/lib/wake-worker";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -38,6 +39,7 @@ export async function startTextGeneration(
         "The generation could not be confirmed. Try again; the same request will not create duplicate jobs.",
     };
   }
+  wakeWorker();
   revalidatePath("/");
   revalidatePath(`/campaigns/${projectId}`);
   redirect(`/campaigns/${projectId}/generations/${generationId}`);

@@ -1,5 +1,6 @@
 "use server";
 import { z } from "zod";
+import { wakeWorker } from "@/lib/wake-worker";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { getSupabaseConfig } from "@/lib/env";
@@ -22,6 +23,7 @@ export async function enqueueVoice(generationId: string): Promise<ActionState> {
   } catch {
     return { message: "The voice request could not be confirmed. Refresh to check its status." };
   }
+  wakeWorker();
   revalidatePath("/", "layout");
   return {};
 }

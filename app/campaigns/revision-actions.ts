@@ -1,5 +1,6 @@
 "use server";
 import { z } from "zod";
+import { wakeWorker } from "@/lib/wake-worker";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -84,6 +85,7 @@ export async function createRevision(
         "The revision could not be confirmed. Retry the same request to avoid creating a duplicate version.",
     };
   }
+  wakeWorker();
   revalidatePath("/", "layout");
   redirect(destination);
 }
