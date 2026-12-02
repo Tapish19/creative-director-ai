@@ -17,3 +17,4 @@ RUN useradd --create-home --uid 10001 worker && chown -R worker:worker /app
 USER worker
 
 ENV NODE_ENV=production
+CMD ["node", "scripts/render-host.mjs"]
