@@ -1,9 +1,6 @@
-name: Cloud workers
+name: Manual worker acceptance test
 
 on:
-  schedule:
-    # Run away from the top of the hour, when GitHub schedules are busiest.
-    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,8 +12,7 @@ concurrency:
 
 jobs:
   process-queued-work:
-    # Disabled until the owner adds the Actions secrets and explicitly enables it.
-    if: ${{ vars.WORKERS_ENABLED == 'true' }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

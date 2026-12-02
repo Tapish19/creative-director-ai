@@ -277,7 +277,7 @@ Native tests synthesize real local speech and render both 15- and 30-second MP4s
 
 The video milestone needs a Next.js web process, Supabase and long-running Node workers:
 
-For a no-card option, this repository includes a GitHub Actions worker schedule that runs short batches on standard public-repository runners. It processes one job per stage every five minutes, so it is less immediate than an always-on VM. Add the Actions secrets and enable it using [the worker setup guide](docs/github-actions-worker-hosting.md). The Oracle VM guide is optional and requires account verification with payment details.
+A [manual worker acceptance test](docs/github-actions-worker-hosting.md) is available on GitHub Actions. Production worker hosting is pending.
 
 1. Apply all database migrations.
 2. Deploy the web app with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; build with `npm run build`, start with `npm start`.
