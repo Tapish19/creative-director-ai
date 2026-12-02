@@ -32,7 +32,7 @@ export async function authenticate(
           return { message: "Confirmation email is restricted to project team addresses. Contact the studio owner for access." };
         if (error.code === "over_email_send_rate_limit" || error.status === 429)
           return { message: "Too many requests. Wait a few minutes before trying again." };
-        if (error.status === 0 || error.status >= 500 || error.name === "AuthRetryableFetchError")
+        if (error.status === 0 || (error.status ?? 0) >= 500 || error.name === "AuthRetryableFetchError")
           return { message: "The signup service is temporarily unavailable. Please try again after service is restored." };
         return { message: "Could not create your account. Check your details or try again later." };
       }
