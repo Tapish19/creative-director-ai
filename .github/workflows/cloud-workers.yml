@@ -1,0 +1,57 @@
+name: Cloud workers
+
+on:
+  schedule:
+    # Run away from the top of the hour, when GitHub schedules are busiest.
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-workers-main
+  cancel-in-progress: false
+
+jobs:
+  process-queued-work:
+    # Disabled until the owner adds the Actions secrets and explicitly enables it.
+    if: ${{ vars.WORKERS_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg espeak-ng fonts-dejavu-core
+      - name: Install worker dependencies
+        run: npm ci --omit=dev
+      - name: Process at most one queued item per stage
+        id: workers
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          LOCAL_TTS_ENGINE: espeak
+          QUALITY_THRESHOLD: "8"
+          MAX_AUTOMATIC_REVISIONS: "2"
+          FFMPEG_PATH: ffmpeg
+          FFPROBE_PATH: ffprobe
+        run: |
+          set +e
+          failed=0
+          for worker in worker worker:images worker:voice worker:render worker:review; do
+            echo "::group::${worker}"
+            npm run "${worker}" -- --once
+            result=$?
+            echo "::endgroup::"
+            if [ "$result" -ne 0 ]; then failed=1; fi
+          done
+          exit "$failed"
