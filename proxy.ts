@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/env";
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/demo" || request.nextUrl.pathname === "/portfolio-sample.mp4")
+    return NextResponse.next();
   let response = NextResponse.next({ request });
   const config = getSupabaseConfig();
   if (!config) return response;
@@ -24,7 +26,9 @@ export async function proxy(request: NextRequest) {
   });
 
   // Authorization is also enforced in each action/query. Proxy only refreshes cookies.
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user && request.nextUrl.pathname === "/")
+    return NextResponse.redirect(new URL("/demo", request.url));
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
