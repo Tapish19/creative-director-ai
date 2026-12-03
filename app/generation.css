@@ -691,7 +691,7 @@
   font-size: 13px;
   font-weight: 600;
 }
-.revision-form input:not([type="hidden"]),
+.revision-form input:not([type="hidden"], [type="checkbox"]),
 .revision-form textarea {
   width: 100%;
   border: 1px solid #ded9e6;
