@@ -19,12 +19,12 @@ export async function Account() {
   const {
     data: { user },
   } = await client.auth.getUser();
-  if (!user)
+  if (!user || user.is_anonymous)
     return (
-      <Link href="/login" className="account-link">
-        <span className="avatar">Y</span>Sign in
-        <ArrowUpRight size={16} />
-      </Link>
+      <div className="account-link">
+        <span className="avatar">G</span>
+        <span>Guest workspace<small>Return using this browser</small></span>
+      </div>
     );
   return (
     <div className="account-link">

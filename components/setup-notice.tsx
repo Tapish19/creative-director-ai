@@ -8,7 +8,7 @@ export function SetupNotice() {
       <div>
         <strong>Connect your workspace</strong>
         <p>
-          Supabase credentials are needed to sign in and save campaigns. Nothing is being simulated.
+          Supabase credentials are needed to open a workspace and save campaigns. Nothing is being simulated.
         </p>
       </div>
       <Link href="/settings">

@@ -61,8 +61,7 @@ export default function SettingsPage() {
             <li>
               <strong>Configure authentication</strong>
               <span>
-                Enable email/password sign-in. Add your app URL and <code>/auth/callback</code> to
-                the Auth URL allowlist. Restart the development server, then create an account.
+                Enable anonymous sign-ins in Supabase Auth so visitors can open a private workspace.
               </span>
             </li>
           </ol>

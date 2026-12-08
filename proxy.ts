@@ -25,10 +25,17 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Authorization is also enforced in each action/query. Proxy only refreshes cookies.
+  // Each workspace uses its own session for row-level access control.
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user && request.nextUrl.pathname === "/")
-    return NextResponse.redirect(new URL("/demo", request.url));
+  const path = request.nextUrl.pathname;
+  const studioPage = path === "/" || path === "/settings" || path === "/campaigns" || path.startsWith("/campaigns/");
+  if (!user && studioPage && request.method === "GET") {
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) return new NextResponse("Your workspace could not be opened. Please try again shortly.", {
+      status: error.status === 429 ? 429 : 503,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
